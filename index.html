@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>防水施工品質稽(複)核表</title>
+    <style>
+        body {
+            font-family: "Microsoft JhengHei", "微軟正黑體", sans-serif;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .header-top {
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        .logo span {
+            font-size: 10px;
+            font-weight: normal;
+            letter-spacing: 0;
+            display: block;
+            margin-top: -5px;
+        }
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .left-align {
+            text-align: left;
+        }
+        /* 欄位寬度設定 */
+        .col-type { width: 5%; }
+        .col-item { width: 4%; }
+        .col-desc { width: 55%; }
+        .col-scope { width: 10%; }
+        .col-result { width: 8%; font-weight: bold; color: #d9534f; font-size: 16px; }
+        .col-remark { width: 18%; }
+        
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            text-align: left;
+            padding: 5px;
+        }
+        .checkbox-group label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+        }
+        .checkbox-group input {
+            margin-right: 4px;
+            cursor: pointer;
+        }
+        .input-text {
+            border: none;
+            border-bottom: 1px solid #000;
+            outline: none;
+            width: 60px;
+            font-family: inherit;
+        }
+        .full-width-input {
+            width: 90%;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-family: inherit;
+        }
+        .note-row {
+            font-size: 12px;
+            text-align: center;
+            background-color: #f9f9f9;
+        }
+        .textarea-cell {
+            height: 150px;
+            vertical-align: top;
+            text-align: left;
+        }
+        textarea {
+            width: 100%;
+            height: 100%;
+            border: none;
+            resize: none;
+            outline: none;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-top">CAE-QC-D01</div>
+    <div class="logo">DAISIN<span>SPECIALIZING</span></div>
+    
+    <h1>防水施工品質稽(複)核表</h1>
+
+    <table>
+        <tbody>
+            <tr>
+                <td colspan="3" class="left-align">案場名稱： <input type="text" class="full-width-input" style="width: 70%;"></td>
+                <td colspan="3" class="left-align">作業地點： <input type="text" class="full-width-input" style="width: 70%;"></td>
+            </tr>
+            <tr>
+                <td colspan="3" class="left-align">稽(複)核日期： <input type="text" class="full-width-input" style="width: 70%;"></td>
+                <td colspan="3" class="left-align">稽(複)核次數： <input type="text" class="full-width-input" style="width: 70%;"></td>
+            </tr>
+            
+            <tr style="background-color: #eee;">
+                <th class="col-type">類別</th>
+                <th class="col-item">項次</th>
+                <th class="col-desc">稽 核 項 目</th>
+                <th class="col-scope">稽核範圍</th>
+                <th class="col-result" style="color: #000;">稽核結果</th>
+                <th class="col-remark">缺失人員簽名及備註</th>
+            </tr>
+
+            <script>
+                const categories = [
+                    "層縫", "窗框", "外牆", "管道間", "陽台", "浴廁", 
+                    "廚房", "中庭", "屋頂", "屋突頂", "水箱", "機坑", 
+                    "複壁溝", "其他"
+                ];
+
+                categories.forEach(category => {
+                    document.write(`
+                        <tr class="audit-row">
+                            <td>${category}</td>
+                            <td>1</td>
+                            <td>
+                                <div class="checkbox-group">
+                                    <label><input type="checkbox"> 防水塗佈厚度</label>
+                                    <label><input type="checkbox"> 管邊異材質</label>
+                                    <label><input type="checkbox"> 貼網狀況</label>
+                                    <label><input type="checkbox"> 塗佈均勻度</label>
+                                    <label><input type="checkbox"> 施工縫補強</label>
+                                    <label><input type="checkbox"> 牆面蜂巢孔洞</label>
+                                    <label><input type="checkbox"> 素地整理</label>
+                                    <label><input type="checkbox"> 其他: <input type="text" class="input-text"></label>
+                                </div>
+                            </td>
+                            <td><input type="text" class="full-width-input"></td>
+                            <td class="col-result calc-result">0</td>
+                            <td><input type="text" class="full-width-input"></td>
+                        </tr>
+                    `);
+                });
+            </script>
+
+            <tr>
+                <td colspan="6" class="note-row">
+                    ※稽核方法：良好以「○」表示，合格以「✓」表示，缺失需改善以「△」表示，缺失以「Ｘ」表示※<br>
+                    (註：本電子表單右側『稽核結果』將自動計算該列所勾選之項目總數)
+                </td>
+            </tr>
+
+            <tr>
+                <td style="width: 5%; padding: 20px 5px;">缺<br>失<br>說<br>明</td>
+                <td colspan="5" class="textarea-cell">
+                    <textarea placeholder="請在此填寫缺失說明..."></textarea>
+                </td>
+            </tr>
+
+            <tr>
+                <td colspan="2" class="left-align">本次稽核缺失數：</td>
+                <td colspan="1"><input type="text" class="full-width-input"></td>
+                <td colspan="2" class="left-align">連前累計缺失數：</td>
+                <td colspan="1"><input type="text" class="full-width-input"></td>
+            </tr>
+            <tr>
+                <td colspan="2" class="left-align">現場負責人：</td>
+                <td colspan="1"><input type="text" class="full-width-input"></td>
+                <td colspan="2" class="left-align">稽核人員：</td>
+                <td colspan="1"><input type="text" class="full-width-input"></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // 自動計算勾選數量的 JavaScript 邏輯
+    document.addEventListener('DOMContentLoaded', function() {
+        const rows = document.querySelectorAll('.audit-row');
+        
+        rows.forEach(row => {
+            const checkboxes = row.querySelectorAll('input[type="checkbox"]');
+            const resultCell = row.querySelector('.calc-result');
+            
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', () => {
+                    // 計算該列中被勾選的 checkbox 數量
+                    const checkedCount = row.querySelectorAll('input[type="checkbox"]:checked').length;
+                    
+                    // 將計算結果顯示在右側欄位，若為0則顯示0
+                    resultCell.textContent = checkedCount;
+                    
+                    // 加上一點視覺變化，如果大於0，顏色變深
+                    if(checkedCount > 0) {
+                        resultCell.style.color = '#d9534f'; // 紅色凸顯數字
+                    } else {
+                        resultCell.style.color = '#000';
+                    }
+                });
+            });
+        });
+    });
+</script>
+
+</body>
+</html>
