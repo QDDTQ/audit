@@ -16,6 +16,26 @@
             background-color: #fff;
             padding: 30px;
             box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            position: relative; /* 讓右上角按鈕能絕對定位 */
+        }
+        /* 右上角輸出按鈕樣式 */
+        .export-btn {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background-color: #107c41; /* Word/Excel 經典綠色系，亦可改為 Word 藍 #0078d4 */
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: background 0.2s;
+        }
+        .export-btn:hover {
+            background-color: #0b592e;
         }
         .header-top {
             font-size: 12px;
@@ -117,6 +137,8 @@
 <body>
 
 <div class="container">
+    <button class="export-btn" onclick="exportToWord()">輸出成 Word 檔案</button>
+
     <div class="header-top">CAE-QC-D01</div>
     <div class="logo">DAISIN<span>SPECIALIZING</span></div>
     
@@ -205,7 +227,7 @@
 </div>
 
 <script>
-    // 自動計算勾選數量的 JavaScript 邏輯
+    // 1. 自動計算勾選數量的 JavaScript 邏輯
     document.addEventListener('DOMContentLoaded', function() {
         const rows = document.querySelectorAll('.audit-row');
         
@@ -215,15 +237,10 @@
             
             checkboxes.forEach(cb => {
                 cb.addEventListener('change', () => {
-                    // 計算該列中被勾選的 checkbox 數量
                     const checkedCount = row.querySelectorAll('input[type="checkbox"]:checked').length;
-                    
-                    // 將計算結果顯示在右側欄位，若為0則顯示0
                     resultCell.textContent = checkedCount;
-                    
-                    // 加上一點視覺變化，如果大於0，顏色變深
                     if(checkedCount > 0) {
-                        resultCell.style.color = '#d9534f'; // 紅色凸顯數字
+                        resultCell.style.color = '#d9534f';
                     } else {
                         resultCell.style.color = '#000';
                     }
@@ -231,6 +248,91 @@
             });
         });
     });
+
+    // 2. 輸出成 Word 檔案的智慧導出邏輯
+    function exportToWord() {
+        // 複製一份目前的 DOM，避免破壞原始網頁操作
+        const cloneContainer = document.querySelector('.container').cloneNode(true);
+        
+        // 移除複製版裡面的輸出按鈕，避免按鈕也被印進 Word
+        const btnInClone = cloneContainer.querySelector('.export-btn');
+        if (btnInClone) btnInClone.remove();
+
+        // 將原始網頁中輸入的「文字欄位」數值，實體化到複製的 HTML 中
+        const originalInputs = document.querySelectorAll('.container input[type="text"]');
+        const cloneInputs = cloneContainer.querySelectorAll('input[type="text"]');
+        originalInputs.forEach((input, index) => {
+            const val = input.value ? `<u>&nbsp;${input.value}&nbsp;</u>` : '_______';
+            const span = document.createElement('span');
+            span.innerHTML = val;
+            if(cloneInputs[index]) {
+                cloneInputs[index].parentNode.replaceChild(span, cloneInputs[index]);
+            }
+        });
+
+        // 將原始網頁中輸入的「缺失說明大文字框」數值實體化
+        const originalTextarea = document.querySelector('.container textarea');
+        const cloneTextarea = cloneContainer.querySelector('textarea');
+        if (originalTextarea && cloneTextarea) {
+            const div = document.createElement('div');
+            div.style.whiteSpace = 'pre-wrap';
+            div.style.textAlign = 'left';
+            div.textContent = originalTextarea.value || '';
+            cloneTextarea.parentNode.replaceChild(div, cloneTextarea);
+        }
+
+        // 將所有的「核取方塊 Checkbox」轉換為 Word 看得懂的圖標 (☑ 或 ☐)
+        const originalCheckboxes = document.querySelectorAll('.container input[type="checkbox"]');
+        const cloneCheckboxes = cloneContainer.querySelectorAll('input[type="checkbox"]');
+        originalCheckboxes.forEach((cb, index) => {
+            const markSpan = document.createElement('span');
+            markSpan.innerHTML = cb.checked ? '<font face="Segoe UI Symbol">&#9745;</font> ' : '<font face="Segoe UI Symbol">&#9744;</font> ';
+            markSpan.style.fontSize = '14px';
+            if(cloneCheckboxes[index]) {
+                cloneCheckboxes[index].parentNode.replaceChild(markSpan, cloneCheckboxes[index]);
+            }
+        });
+
+        // 封裝 Word 所需的專屬 CSS 樣式表（確保表格框線與寬度在 Word 中不跑位）
+        const wordStyles = `
+            <style>
+                body { font-family: "Microsoft JhengHei", "微軟正黑體", Arial, sans-serif; }
+                table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+                th, td { border: 1px solid #000000; padding: 6px; text-align: center; vertical-align: middle; font-size: 11pt; }
+                .left-align { text-align: left; }
+                .checkbox-group { text-align: left; }
+                .col-result { font-weight: bold; color: #d9534f; }
+                .note-row { font-size: 9pt; background-color: #f2f2f2; text-align: center; }
+            </style>
+        `;
+
+        // 組合完整的 Word HTML 規格字串
+        const wordContent = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+            <head>
+                <meta charset="utf-8">
+                ${wordStyles}
+            </head>
+            <body>
+                ${cloneContainer.innerHTML}
+            </body>
+            </html>
+        `;
+
+        // 建立 Blob 物件並觸發下載機制
+        const blob = new Blob(['\ufeff' + wordContent], { type: 'application/msword;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '防水施工品質稽核表_' + new Date().toISOString().slice(0,10) + '.doc';
+        document.body.appendChild(a);
+        a.click();
+        
+        // 清理記憶體
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
 </script>
 
 </body>
